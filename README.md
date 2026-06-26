@@ -1,5 +1,12 @@
 # airport-timecapsule-exporter
 
+[![CI](https://github.com/emanuelbesliu/airport-timecapsule-exporter/actions/workflows/ci.yml/badge.svg)](https://github.com/emanuelbesliu/airport-timecapsule-exporter/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/emanuelbesliu/airport-timecapsule-exporter/actions/workflows/codeql.yml/badge.svg)](https://github.com/emanuelbesliu/airport-timecapsule-exporter/actions/workflows/codeql.yml)
+[![Release](https://img.shields.io/github/v/release/emanuelbesliu/airport-timecapsule-exporter?sort=semver)](https://github.com/emanuelbesliu/airport-timecapsule-exporter/releases)
+[![Artifact Hub](https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/airport-timecapsule-exporter)](https://artifacthub.io/packages/search?repo=airport-timecapsule-exporter)
+[![GHCR](https://img.shields.io/badge/ghcr.io-airport--timecapsule--exporter-blue?logo=docker&logoColor=white)](https://github.com/emanuelbesliu/airport-timecapsule-exporter/pkgs/container/airport-timecapsule-exporter)
+[![License: MIT](https://img.shields.io/github/license/emanuelbesliu/airport-timecapsule-exporter)](LICENSE)
+
 A [Prometheus](https://prometheus.io/) exporter for the **Apple AirPort Time
 Capsule**. It exposes disk SMART health, temperatures, fan speed, CPU/RAM/load,
 ECC/SATA error counters and network throughput scraped from the device's NetBSD
@@ -94,7 +101,22 @@ committing it.)
 
 ### Helm
 
-A Helm chart is provided under `charts/airport-timecapsule-exporter/`:
+The chart is published as a Helm repository (and indexed on
+[Artifact Hub](https://artifacthub.io/packages/search?repo=airport-timecapsule-exporter)):
+
+```bash
+helm repo add airport-timecapsule-exporter \
+  https://emanuelbesliu.github.io/airport-timecapsule-exporter
+helm repo update
+helm install airport-tc \
+  airport-timecapsule-exporter/airport-timecapsule-exporter \
+  --set timecapsule.sshHost=10.0.92.2 \
+  --set timecapsule.lanNet=10.0.92 \
+  --set auth.existingSecret=airport-ssh-creds \
+  --set auth.existingSecretPasswordKey=password
+```
+
+Or install straight from the checked-out chart source:
 
 ```bash
 helm install airport-tc charts/airport-timecapsule-exporter \

@@ -18,3 +18,22 @@ keywords:
   - homelab
 maintainers:
   - name: Emanuel Besliu
+    url: https://github.com/emanuelbesliu
+annotations:
+  artifacthub.io/category: monitoring-logging
+  artifacthub.io/license: MIT
+  artifacthub.io/links: |
+    - name: source
+      url: https://github.com/emanuelbesliu/airport-timecapsule-exporter
+    - name: container image
+      url: https://github.com/emanuelbesliu/airport-timecapsule-exporter/pkgs/container/airport-timecapsule-exporter
+  artifacthub.io/images: |
+    - name: airport-timecapsule-exporter
+      image: ghcr.io/emanuelbesliu/airport-timecapsule-exporter:0.1.1
+  artifacthub.io/maintainers: |
+    - name: Emanuel Besliu
+  artifacthub.io/changes: |
+    - kind: added
+      description: Initial Helm chart release for the AirPort Time Capsule exporter
+    - kind: fixed
+      description: Timezone-independent uptime metric and ServiceMonitor annotation handling
