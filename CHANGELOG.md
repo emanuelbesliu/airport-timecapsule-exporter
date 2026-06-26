@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Helm chart under `charts/airport-timecapsule-exporter/` (deployment, service,
+  optional secret/serviceaccount/ServiceMonitor, configurable disk mount).
+- PR-validation workflows: Conventional-Commit PR title lint, CodeQL analysis,
+  Dependabot (pip/github-actions/docker), pull request template.
+- Coverage gate (`--cov-fail-under=80`) and a Helm lint/template job in CI.
+
+### Fixed
+- Helm: avoid emitting an empty `annotations:` key and drop `prometheus.io/*`
+  scrape annotations when a `ServiceMonitor` is enabled (prevents double-scraping).
+
 ## [0.1.0] - 2026-06-26
 
 ### Added

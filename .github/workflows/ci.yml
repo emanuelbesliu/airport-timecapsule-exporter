@@ -23,7 +23,33 @@ jobs:
       - name: Lint
         run: ruff check .
       - name: Test
-        run: pytest -q
+        run: pytest -q --cov=airport_tc_exporter --cov-report=term-missing --cov-report=xml --cov-fail-under=80
+      - name: Upload coverage artifact
+        if: matrix.python-version == '3.12'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-xml
+          path: coverage.xml
+
+  helm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.16.2
+      - name: Helm lint
+        run: helm lint charts/airport-timecapsule-exporter
+      - name: Helm template (default + full)
+        run: |
+          helm template tc charts/airport-timecapsule-exporter >/dev/null
+          helm template tc charts/airport-timecapsule-exporter \
+            --set timecapsule.sshHost=10.0.0.9 \
+            --set timecapsule.lanNet=10.0.0 \
+            --set timecapsule.diskMount.enabled=true \
+            --set timecapsule.diskMount.existingClaim=demo \
+            --set serviceMonitor.enabled=true \
+            --set auth.password=demo >/dev/null
 
   docker:
     runs-on: ubuntu-latest

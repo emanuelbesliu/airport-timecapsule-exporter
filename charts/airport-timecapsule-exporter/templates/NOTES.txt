@@ -1,0 +1,33 @@
+airport-timecapsule-exporter is installed.
+
+Service: {{ include "airport-tc.fullname" . }}.{{ .Release.Namespace }}.svc:{{ .Values.service.port }}
+
+Endpoints:
+  /metrics   Prometheus exposition
+  /          JSON snapshot (dashboard widgets)
+  /healthz   liveness
+
+Probes enabled:
+{{- if .Values.timecapsule.sshHost }}
+  - hardware (SSH -> {{ .Values.timecapsule.sshUser }}@{{ .Values.timecapsule.sshHost }})
+{{- else }}
+  - hardware: DISABLED (set timecapsule.sshHost and provide a password)
+{{- end }}
+{{- if .Values.timecapsule.diskMount.enabled }}
+  - disk (statvfs over {{ .Values.timecapsule.diskMount.mountPath }})
+{{- else }}
+  - disk: DISABLED (set timecapsule.diskMount.enabled=true + existingClaim)
+{{- end }}
+
+Try it:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "airport-tc.fullname" . }} {{ .Values.service.port }}:{{ .Values.service.port }}
+  curl -s localhost:{{ .Values.service.port }}/metrics | grep {{ .Values.timecapsule.metricsPrefix }}_
+
+{{- if .Values.serviceMonitor.enabled }}
+
+A ServiceMonitor was created; ensure your Prometheus Operator selects it.
+{{- else }}
+
+Pod scrape annotations were added for vanilla Prometheus. Enable
+serviceMonitor.enabled=true if you run the Prometheus Operator.
+{{- end }}

@@ -1,0 +1,111 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "airport-tc.fullname" . }}
+  labels:
+    {{- include "airport-tc.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  strategy:
+    {{- toYaml .Values.strategy | nindent 4 }}
+  selector:
+    matchLabels:
+      {{- include "airport-tc.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "airport-tc.selectorLabels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- $ann := deepCopy .Values.podAnnotations }}
+      {{- if .Values.serviceMonitor.enabled }}
+      {{- $ann = omit $ann "prometheus.io/scrape" "prometheus.io/port" "prometheus.io/path" }}
+      {{- end }}
+      {{- with $ann }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      serviceAccountName: {{ include "airport-tc.serviceAccountName" . }}
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: exporter
+          image: {{ include "airport-tc.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          env:
+            - name: LISTEN_PORT
+              value: "8080"
+            - name: METRICS_PREFIX
+              value: {{ .Values.timecapsule.metricsPrefix | quote }}
+            {{- if .Values.timecapsule.sshHost }}
+            - name: SSH_HOST
+              value: {{ .Values.timecapsule.sshHost | quote }}
+            - name: SSH_USER
+              value: {{ .Values.timecapsule.sshUser | quote }}
+            - name: LAN_NET
+              value: {{ .Values.timecapsule.lanNet | quote }}
+            - name: ATA_DEV
+              value: {{ .Values.timecapsule.ataDev | quote }}
+            - name: SSH_REFRESH_SECONDS
+              value: {{ .Values.timecapsule.sshRefreshSeconds | quote }}
+            - name: SSH_TIMEOUT
+              value: {{ .Values.timecapsule.sshTimeoutSeconds | quote }}
+            - name: SSH_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "airport-tc.secretName" . }}
+                  key: {{ include "airport-tc.secretKey" . }}
+            {{- end }}
+            {{- if .Values.timecapsule.diskMount.enabled }}
+            - name: MOUNT_PATH
+              value: {{ .Values.timecapsule.diskMount.mountPath | quote }}
+            - name: REFRESH_SECONDS
+              value: {{ .Values.timecapsule.diskRefreshSeconds | quote }}
+            - name: PROBE_TIMEOUT
+              value: {{ .Values.timecapsule.diskTimeoutSeconds | quote }}
+            {{- end }}
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          livenessProbe:
+            {{- toYaml .Values.livenessProbe | nindent 12 }}
+          readinessProbe:
+            {{- toYaml .Values.readinessProbe | nindent 12 }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          {{- if .Values.timecapsule.diskMount.enabled }}
+          volumeMounts:
+            - name: timecapsule-share
+              mountPath: {{ .Values.timecapsule.diskMount.mountPath }}
+              readOnly: true
+          {{- end }}
+      {{- if .Values.timecapsule.diskMount.enabled }}
+      volumes:
+        - name: timecapsule-share
+          persistentVolumeClaim:
+            claimName: {{ required "timecapsule.diskMount.existingClaim is required when diskMount.enabled=true" .Values.timecapsule.diskMount.existingClaim }}
+      {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

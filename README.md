@@ -92,6 +92,34 @@ kubectl apply -f deploy/kubernetes/exporter.yaml
 (For production, source the password from an external secrets manager rather than
 committing it.)
 
+### Helm
+
+A Helm chart is provided under `charts/airport-timecapsule-exporter/`:
+
+```bash
+helm install airport-tc charts/airport-timecapsule-exporter \
+  --set timecapsule.sshHost=10.0.92.2 \
+  --set timecapsule.lanNet=10.0.92 \
+  --set auth.existingSecret=airport-ssh-creds \
+  --set auth.existingSecretPasswordKey=password
+```
+
+Enable the disk probe by mounting your SMB PVC, and emit a `ServiceMonitor`
+(Prometheus Operator) instead of pod scrape annotations:
+
+```bash
+helm install airport-tc charts/airport-timecapsule-exporter \
+  --set timecapsule.sshHost=10.0.92.2 \
+  --set timecapsule.diskMount.enabled=true \
+  --set timecapsule.diskMount.existingClaim=airport-smb \
+  --set serviceMonitor.enabled=true \
+  --set auth.existingSecret=airport-ssh-creds
+```
+
+See `charts/airport-timecapsule-exporter/values.yaml` for the full configuration
+surface. If `serviceMonitor.enabled=true`, the `prometheus.io/*` pod scrape
+annotations are dropped automatically to avoid double-scraping.
+
 ## How it works
 
 ```

@@ -1,0 +1,121 @@
+# Default values for airport-timecapsule-exporter.
+
+replicaCount: 1
+
+image:
+  repository: ghcr.io/emanuelbesliu/airport-timecapsule-exporter
+  # Defaults to the chart's appVersion when empty.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# ---------------------------------------------------------------------------
+# Time Capsule connection / probe configuration.
+# ---------------------------------------------------------------------------
+timecapsule:
+  # --- hardware probe (SSH into the NetBSD Time Capsule) ---
+  # Leave sshHost empty to disable the hardware probe entirely.
+  sshHost: ""
+  sshUser: "root"
+  # LAN prefix used to select the right interface row from `netstat -ib`
+  # (required for the network throughput metrics), e.g. "10.0.92".
+  lanNet: ""
+  ataDev: "wd0"
+  sshRefreshSeconds: 120
+  sshTimeoutSeconds: 25
+
+  # --- disk probe (statvfs over a mounted SMB share) ---
+  # Set diskMount.enabled=true and provide an existingClaim to enable it.
+  diskMount:
+    enabled: false
+    mountPath: /srv
+    existingClaim: ""
+  diskRefreshSeconds: 60
+  diskTimeoutSeconds: 15
+
+  # HTTP / metrics
+  metricsPrefix: timecapsule
+
+# ---------------------------------------------------------------------------
+# Time Capsule SSH/SMB password.
+#   * Set `auth.existingSecret` to reference a Secret you manage (recommended).
+#   * Otherwise set `auth.password` and the chart creates a Secret for you.
+# ---------------------------------------------------------------------------
+auth:
+  existingSecret: ""
+  existingSecretKey: password
+  password: ""
+
+service:
+  type: ClusterIP
+  port: 8080
+  annotations: {}
+
+# Prometheus Operator ServiceMonitor.
+serviceMonitor:
+  enabled: false
+  interval: 60s
+  scrapeTimeout: 30s
+  labels: {}
+  relabelings: []
+  metricRelabelings: []
+
+# Plain-Prometheus annotation-based scraping (used when you do NOT run the
+# Prometheus Operator). Adds prometheus.io/* annotations to the pod.
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+  prometheus.io/path: "/metrics"
+
+podLabels: {}
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 48Mi
+  limits:
+    cpu: 100m
+    memory: 96Mi
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]
+  # readOnlyRootFilesystem is intentionally false: the disk probe uses a
+  # multiprocessing semaphore which needs a writable /dev/shm.
+
+# Recreate avoids two pods briefly racing the single Time Capsule.
+strategy:
+  type: Recreate
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: http
+  initialDelaySeconds: 20
+  periodSeconds: 20
+readinessProbe:
+  httpGet:
+    path: /healthz
+    port: http
+  initialDelaySeconds: 5
+  periodSeconds: 10
+
+extraEnv: []
