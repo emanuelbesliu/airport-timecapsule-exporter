@@ -2,8 +2,8 @@ apiVersion: v2
 name: airport-timecapsule-exporter
 description: Prometheus exporter for Apple AirPort Time Capsule (NetBSD) hardware and disk health
 type: application
-version: 0.1.0
-appVersion: "0.1.0"
+version: 0.1.1
+appVersion: "0.1.1"
 home: https://github.com/emanuelbesliu/airport-timecapsule-exporter
 sources:
   - https://github.com/emanuelbesliu/airport-timecapsule-exporter
