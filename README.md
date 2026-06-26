@@ -27,6 +27,38 @@ firmware over SSH — plus a JSON endpoint for dashboard widgets.
   `ServiceMonitor`), **docker-compose**, a **Prometheus scrape snippet** and a
   **Grafana dashboard**.
 
+## Prerequisites
+
+> **Does my Time Capsule need to be modified?** It depends which metrics you want.
+
+This exporter talks to the device two ways, and they have different requirements:
+
+| Probe | Metrics | Requirement |
+|---|---|---|
+| **Hardware probe** (SSH) | fan, temps, SMART, CPU/RAM/load, ECC/SATA, network | **SSH access** to the device and the NetBSD userland tools (`atactl`, `envstat`, `sysctl`, `vmstat`, `netstat`). |
+| **Disk probe** (statvfs) | capacity / used / free / used % | A **mounted SMB share** from the Time Capsule (`MOUNT_PATH`). |
+
+**Stock Apple firmware does _not_ expose SSH**, so the hardware probe requires a
+device that has SSH enabled. In practice this means running the community
+firmware mod **[`jamesyc/TimeCapsuleSMB`](https://github.com/jamesyc/TimeCapsuleSMB)**
+(*"Hacking the Apple Time Capsule to run modern Samba"*), which gives you:
+
+- `root` SSH login (the SSH password is the same as the SMB share password), and
+- a modern SMB/Samba (SMB3) share you can mount for the disk probe.
+
+(TimeCapsuleSMB's first-time setup can enable SSH on the device for you.)
+
+You do **not** need to flash any newer/official Apple firmware — the exporter
+uses the tools already present on the device. If you have not (or cannot) enable
+SSH, you can still run **only the disk probe** by setting `MOUNT_PATH` to a
+mounted SMB share and leaving `SSH_HOST`/`SSH_PASS` unset; the exporter degrades
+gracefully and simply omits the hardware metrics.
+
+> **Compatibility note:** The Time Capsule's NetBSD ships **OpenSSH 5.9**, whose
+> key-exchange and host-key algorithms modern OpenSSH refuses by default. The
+> exporter re-enables the required legacy `ssh-rsa` / `diffie-hellman-group*-sha1`
+> algorithms automatically, so no SSH client config is needed on your side.
+
 ## Quick start
 
 ### Docker
@@ -204,10 +236,12 @@ Point a `customapi` widget at the JSON endpoint:
 
 ## Compatibility
 
-Developed against an **AirPort Time Capsule A1470 (Gen 5)** running its stock
-NetBSD firmware (OpenSSH 5.9). Other generations expose the same tools; if a
-field doesn't parse on your unit, please open an issue with the raw output (see
-[CONTRIBUTING.md](CONTRIBUTING.md)).
+Developed against an **AirPort Time Capsule A1470 (Gen 5)** running the
+[`jamesyc/TimeCapsuleSMB`](https://github.com/jamesyc/TimeCapsuleSMB) community
+firmware mod (NetBSD 6, OpenSSH 5.9). Other Time Capsule generations expose the
+same NetBSD tools; **AirPort Extreme units with an attached hard drive** also
+work (unofficially). If a field doesn't parse on your unit, please open an issue
+with the raw output (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ## Development
 
