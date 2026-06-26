@@ -1,0 +1,11 @@
+# Artifact Hub repository metadata.
+# https://artifacthub.io/docs/topics/repositories/
+#
+# After adding this Helm repository to Artifact Hub
+# (https://artifacthub.io/control-panel), copy the generated repository ID here
+# and commit it to claim ownership / become a verified publisher. Until then the
+# repository is still indexed; only the ownership claim is pending.
+repositoryID: ""
+owners:
+  - name: Emanuel Besliu
+    email: emanuelbesliuph@gmail.com
