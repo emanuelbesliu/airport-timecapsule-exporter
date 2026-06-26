@@ -1,0 +1,48 @@
+apiVersion: v1
+entries:
+  airport-timecapsule-exporter:
+  - annotations:
+      artifacthub.io/category: monitoring-logging
+      artifacthub.io/changes: |
+        - kind: added
+          description: Initial Helm chart release for the AirPort Time Capsule exporter
+        - kind: fixed
+          description: Timezone-independent uptime metric and ServiceMonitor annotation handling
+      artifacthub.io/images: |
+        - name: airport-timecapsule-exporter
+          image: ghcr.io/emanuelbesliu/airport-timecapsule-exporter:0.1.1
+      artifacthub.io/license: MIT
+      artifacthub.io/links: |
+        - name: source
+          url: https://github.com/emanuelbesliu/airport-timecapsule-exporter
+        - name: container image
+          url: https://github.com/emanuelbesliu/airport-timecapsule-exporter/pkgs/container/airport-timecapsule-exporter
+      artifacthub.io/maintainers: |
+        - name: Emanuel Besliu
+    apiVersion: v2
+    appVersion: 0.1.1
+    created: "2026-06-26T08:47:58.154905795Z"
+    description: Prometheus exporter for Apple AirPort Time Capsule (NetBSD) hardware
+      and disk health
+    digest: cc617a5ef127c2df8f966c316be399245c0c0f111eded93b948095693f45f6fd
+    home: https://github.com/emanuelbesliu/airport-timecapsule-exporter
+    keywords:
+    - prometheus
+    - exporter
+    - airport
+    - time-capsule
+    - netbsd
+    - smart
+    - monitoring
+    - homelab
+    maintainers:
+    - name: Emanuel Besliu
+      url: https://github.com/emanuelbesliu
+    name: airport-timecapsule-exporter
+    sources:
+    - https://github.com/emanuelbesliu/airport-timecapsule-exporter
+    type: application
+    urls:
+    - https://github.com/emanuelbesliu/airport-timecapsule-exporter/releases/download/airport-timecapsule-exporter-0.1.1/airport-timecapsule-exporter-0.1.1.tgz
+    version: 0.1.1
+generated: "2026-06-26T08:47:58.154911363Z"
