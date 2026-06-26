@@ -16,6 +16,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Fixed
 - Helm: avoid emitting an empty `annotations:` key and drop `prometheus.io/*`
   scrape annotations when a `ServiceMonitor` is enabled (prevents double-scraping).
+- Uptime metric (`timecapsule_uptime_seconds`) was silently dropped on devices
+  whose timezone differs from the exporter container: `kern.boottime` is a local
+  wall-clock string, so comparing it to the container's UTC clock produced a
+  negative value. The remote command now captures the device's own wall clock
+  and uptime is computed device-locally, making it timezone-independent.
 
 ## [0.1.0] - 2026-06-26
 

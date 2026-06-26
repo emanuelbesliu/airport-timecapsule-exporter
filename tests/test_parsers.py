@@ -68,6 +68,21 @@ def test_parse_sysctl():
     assert out["uptime_seconds"] == 3600
 
 
+def test_parse_sysctl_uptime_uses_device_clock():
+    # When the device emits its own wall-clock ("device_now"), uptime must be
+    # computed from boottime->device_now (both device-local) and be independent
+    # of the container's clock/timezone. Boot 10:36:28, now 11:36:28 -> 3600s.
+    text = (
+        "hw.model = Apple Time Capsule\n"
+        "kern.boottime = Fri Jun 26 10:36:28 2026\n"
+        "vm.loadavg = 0.10 0.10 0.10\n"
+        "device_now = 2026-06-26 11:36:28\n"
+    )
+    # Pass a deliberately wrong "now" (epoch 0) to prove it is ignored.
+    out = parsers.parse_sysctl(text, now=0.0)
+    assert out["uptime_seconds"] == 3600
+
+
 def test_parse_ecc():
     out = parsers.parse_ecc(_read("ecc.txt"))
     assert out["ecc_corrected"] == 15  # 12 + 3

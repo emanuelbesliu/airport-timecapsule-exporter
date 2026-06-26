@@ -100,10 +100,29 @@ def parse_identify(text: str) -> dict:
 
 
 def parse_sysctl(text: str, now: float | None = None) -> dict:
-    """Parse ``sysctl`` output: model, cpu count, RAM, uptime and load averages."""
+    """Parse ``sysctl`` output: model, cpu count, RAM, uptime and load averages.
+
+    Uptime is derived from ``kern.boottime``. The device reports boot time as a
+    *local* wall-clock string, so we prefer the device's own current wall clock
+    (the ``device_now`` line injected by the remote command) to compute uptime —
+    that keeps the subtraction timezone-independent regardless of the exporter
+    container's timezone. We fall back to ``now`` (UTC epoch) only when the
+    device clock is unavailable.
+    """
     if now is None:
         now = time.time()
     out: dict = {}
+
+    device_now_dt: datetime | None = None
+    for line in text.splitlines():
+        if line.strip().startswith("device_now = "):
+            _, _, dval = line.partition(" = ")
+            try:
+                device_now_dt = datetime.strptime(dval.strip(), "%Y-%m-%d %H:%M:%S")
+            except ValueError:
+                device_now_dt = None
+            break
+
     for line in text.splitlines():
         if line.startswith("vm.loadavg"):
             nums = re.findall(r"\d+\.\d+", line)
@@ -124,7 +143,10 @@ def parse_sysctl(text: str, now: float | None = None) -> dict:
         elif key == "kern.boottime":
             try:
                 bt = datetime.strptime(val, "%a %b %d %H:%M:%S %Y")
-                up = int(now - bt.timestamp())
+                if device_now_dt is not None:
+                    up = int((device_now_dt - bt).total_seconds())
+                else:
+                    up = int(now - bt.timestamp())
                 if up > 0:
                     out["uptime_seconds"] = up
             except Exception:  # noqa: BLE001

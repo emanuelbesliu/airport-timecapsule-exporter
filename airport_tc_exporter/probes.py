@@ -83,6 +83,7 @@ def remote_command(ata_dev: str) -> str:
         "/sbin/atactl %s smart status 2>/dev/null; echo '##ID##'; "
         "/sbin/atactl %s identify 2>/dev/null; echo '##SYS##'; "
         "/sbin/sysctl hw.physmem64 hw.model hw.ncpu kern.boottime vm.loadavg 2>/dev/null; "
+        "echo \"device_now = $(date '+%%Y-%%m-%%d %%H:%%M:%%S')\"; "
         "echo '##ECC##'; /sbin/sysctl hw.bcmpax0 hw.bcmpax1 hw.bcmpax2 hw.ahcisata0 2>/dev/null; "
         "echo '##VM##'; /usr/bin/vmstat 2>/dev/null; "
         "echo '##NET##'; /usr/bin/netstat -ib 2>/dev/null"
