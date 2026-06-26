@@ -1,0 +1,11 @@
+Attribute	Raw_value
+  1 Raw_Read_Error_Rate	0
+  4 Start_Stop_Count	1893
+  5 Reallocated_Sector_Ct	0
+  9 Power_On_Hours	13480
+ 12 Power_Cycle_Count	412
+190 Airflow_Temperature_Cel	39
+193 Load_Cycle_Count	90211
+194 Temperature_Celsius	41 (min 20, max 48)
+197 Current_Pending_Sector	0
+199 UDMA_CRC_Error_Count	0

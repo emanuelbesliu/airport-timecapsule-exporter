@@ -1,0 +1,125 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "tags": ["airport", "time-capsule", "homelab"],
+  "title": "AirPort Time Capsule",
+  "timezone": "browser",
+  "time": { "from": "now-24h", "to": "now" },
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "type": "datasource",
+        "query": "prometheus",
+        "current": {},
+        "label": "Datasource"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Disk Health",
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "expr": "timecapsule_disk_healthy", "refId": "A" }],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "type": "value", "options": { "0": { "text": "WARN", "color": "red" }, "1": { "text": "OK", "color": "green" } } }
+          ],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Disk Temp",
+      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "expr": "timecapsule_disk_temperature_celsius", "refId": "A" }],
+      "fieldConfig": { "defaults": { "unit": "celsius", "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 50 }, { "color": "red", "value": 60 }] } } }
+    },
+    {
+      "type": "stat",
+      "title": "Fan",
+      "gridPos": { "h": 4, "w": 4, "x": 8, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "expr": "timecapsule_fan_rpm", "refId": "A" }],
+      "fieldConfig": { "defaults": { "unit": "rotrpm" } }
+    },
+    {
+      "type": "stat",
+      "title": "Disk Used",
+      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "expr": "timecapsule_disk_used_percent", "refId": "A" }],
+      "fieldConfig": { "defaults": { "unit": "percent", "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 80 }, { "color": "red", "value": 90 }] } } }
+    },
+    {
+      "type": "stat",
+      "title": "Power-On Hours",
+      "gridPos": { "h": 4, "w": 4, "x": 16, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "expr": "timecapsule_disk_power_on_hours", "refId": "A" }],
+      "fieldConfig": { "defaults": { "unit": "h" } }
+    },
+    {
+      "type": "stat",
+      "title": "Uptime",
+      "gridPos": { "h": 4, "w": 4, "x": 20, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "expr": "timecapsule_uptime_seconds", "refId": "A" }],
+      "fieldConfig": { "defaults": { "unit": "s" } }
+    },
+    {
+      "type": "timeseries",
+      "title": "Temperatures (°C)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "fieldConfig": { "defaults": { "unit": "celsius" } },
+      "targets": [
+        { "expr": "timecapsule_disk_temperature_celsius", "legendFormat": "disk", "refId": "A" },
+        { "expr": "timecapsule_board_temperature_celsius", "legendFormat": "board", "refId": "B" },
+        { "expr": "timecapsule_airflow_temperature_celsius", "legendFormat": "airflow", "refId": "C" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Network Throughput",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "fieldConfig": { "defaults": { "unit": "Bps" } },
+      "targets": [
+        { "expr": "timecapsule_network_receive_bytes_per_second", "legendFormat": "rx", "refId": "A" },
+        { "expr": "timecapsule_network_transmit_bytes_per_second", "legendFormat": "tx", "refId": "B" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Load Average",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [
+        { "expr": "timecapsule_load1", "legendFormat": "1m", "refId": "A" },
+        { "expr": "timecapsule_load5", "legendFormat": "5m", "refId": "B" },
+        { "expr": "timecapsule_load15", "legendFormat": "15m", "refId": "C" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Error Counters",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [
+        { "expr": "timecapsule_disk_reallocated_sectors", "legendFormat": "reallocated", "refId": "A" },
+        { "expr": "timecapsule_disk_pending_sectors", "legendFormat": "pending", "refId": "B" },
+        { "expr": "timecapsule_disk_crc_errors_total", "legendFormat": "crc", "refId": "C" },
+        { "expr": "timecapsule_ecc_uncorrected_total", "legendFormat": "ecc-uncorrected", "refId": "D" },
+        { "expr": "timecapsule_sata_errors_total", "legendFormat": "sata", "refId": "E" }
+      ]
+    }
+  ]
+}

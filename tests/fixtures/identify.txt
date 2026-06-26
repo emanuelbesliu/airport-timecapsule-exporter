@@ -1,0 +1,5 @@
+Model: ST2000LM003 HN-M201RAD, Rev: 2BC10001, Serial #: S321J9AG404857
+Device type: ATA, fixed
+Cylinders: 16383, heads: 16, sec/track: 63
+LBA48 sectors: 3907029168
+Capacity 2000 GB

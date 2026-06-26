@@ -1,0 +1,4 @@
+hw.bcmpax0.ecc-err-corrected = 12
+hw.bcmpax0.ecc-err-uncorrected = 0
+hw.bcmpax1.ecc-err-corrected = 3
+hw.ahcisata0.error-count = 0

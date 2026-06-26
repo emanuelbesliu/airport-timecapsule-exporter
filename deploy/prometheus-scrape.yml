@@ -1,0 +1,8 @@
+# Static-config scrape job for vanilla Prometheus (no Operator).
+# Add this under `scrape_configs:` in your prometheus.yml.
+scrape_configs:
+  - job_name: airport-timecapsule
+    scrape_interval: 60s
+    static_configs:
+      - targets:
+          - "airport-timecapsule-exporter:8080"

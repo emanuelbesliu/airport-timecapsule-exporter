@@ -1,0 +1,4 @@
+Name  Mtu   Network       Address            Ipkts Ierrs     Ibytes    Opkts Oerrs     Obytes Colls
+lo0   33648 <Link>                                0     0          0        0     0          0     0
+wm0   1500  <Link>      00:11:22:33:44:55     500000     0          0   400000     0          0     0
+wm0   1500  10.0.92/24    10.0.92.2                0     0 1234567890        0     0  987654321     0

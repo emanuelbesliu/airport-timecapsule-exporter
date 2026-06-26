@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "airport-timecapsule-exporter"
+version = "0.1.0"
+description = "Prometheus exporter for Apple AirPort Time Capsule (NetBSD) hardware and disk health"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Emanuel Besliu" }]
+requires-python = ">=3.9"
+keywords = [
+    "prometheus",
+    "exporter",
+    "airport",
+    "time-capsule",
+    "netbsd",
+    "smart",
+    "monitoring",
+    "homelab",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: System :: Monitoring",
+]
+dependencies = ["prometheus-client>=0.19.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0", "ruff>=0.1.0"]
+
+[project.urls]
+Homepage = "https://github.com/emanuelbesliu/airport-timecapsule-exporter"
+Issues = "https://github.com/emanuelbesliu/airport-timecapsule-exporter/issues"
+
+[project.scripts]
+airport-timecapsule-exporter = "airport_tc_exporter.__main__:main"
+
+[tool.setuptools]
+packages = ["airport_tc_exporter"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["B904", "UP031"]

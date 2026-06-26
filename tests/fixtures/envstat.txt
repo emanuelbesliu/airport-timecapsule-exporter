@@ -1,0 +1,8 @@
+                 Current  CritMax  WarnMax  WarnMin  CritMin  Unit
+[bcmtmon0]
+  T_internal:     45.000                                       degC
+  T_external0:    41.500                                       degC
+  T_external1:    38.250                                       degC
+[fan0]
+  Fan_rpm:      1490                                           RPM
+  Fan_dcy:        38                                           %

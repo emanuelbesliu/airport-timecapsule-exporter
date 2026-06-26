@@ -1,0 +1,30 @@
+services:
+  airport-timecapsule-exporter:
+    build: .
+    # or: image: ghcr.io/emanuelbesliu/airport-timecapsule-exporter:latest
+    container_name: airport-timecapsule-exporter
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      # --- hardware probe (SSH into the NetBSD Time Capsule) ---
+      SSH_HOST: "10.0.92.2"
+      SSH_USER: "root"
+      SSH_PASS: "${TIMECAPSULE_PASSWORD}"   # set in a .env file next to this compose
+      LAN_NET: "10.0.92"                     # prefix used to pick the LAN row from netstat
+      SSH_REFRESH_SECONDS: "120"
+      # --- disk probe (optional; mount an SMB share read-only at /srv) ---
+      # MOUNT_PATH: "/srv"
+    # Uncomment to enable the disk-usage probe over a mounted share:
+    # volumes:
+    #   - type: volume
+    #     source: timecapsule-smb
+    #     target: /srv
+    #     read_only: true
+
+# volumes:
+#   timecapsule-smb:
+#     driver_opts:
+#       type: cifs
+#       o: "username=admin,password=${TIMECAPSULE_PASSWORD},ro,vers=3.0"
+#       device: "//10.0.92.2/your-share"

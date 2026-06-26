@@ -1,0 +1,5 @@
+hw.physmem64 = 134217728
+hw.model = Apple Time Capsule
+hw.ncpu = 1
+kern.boottime = Mon Jun  1 09:15:42 2026
+vm.loadavg = 0.21 0.18 0.15
