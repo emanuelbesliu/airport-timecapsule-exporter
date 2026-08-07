@@ -1,4 +1,4 @@
-FROM python:3.12-alpine
+FROM python:3.13-alpine
 
 # The NetBSD Time Capsule runs OpenSSH 5.9, so we need a real ssh client (with
 # legacy algorithm support) plus sshpass for password auth.
